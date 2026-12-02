@@ -1,43 +1,64 @@
+using System;
+
 namespace PujcovnaJizdnichKol
 {
-    public abstract class DopravniProstredek : IVypujcitelne
+    public abstract class DopravniProstredek : IVypujcitelne, IOcenitelne
+    
     {
-        private bool _jeVypujceny;
-        public string Nazev { get; set; }
-        public bool JeVypujceny => _jeVypujceny;
+        private const int MinimalniNabitiProVypujcku = 20;
+        private const decimal PriplatekZaEelektrokolo = 80m;
+        private int _nabitiBaterie;
 
-        protected DopravniProstredek(string nazev)
+        public int NabitiBaterie
         {
-            Nazev = nazev;
-            _jeVypujceny = false;
+            get { return _nabitiBaterie; }
+            set
+            {
+                if (value < 0 || value > 100)
+                {
+                    throw new ArgumentOutOfRangeException(nameof(nabitiBaterie), "Nabiti baterie musí být mezi 0 až 100%");
+                }
+                _nabitiBaterie = value;
+            }
         }
 
-        public virtual bool Vypujcit()
+        public override bool Vypujcit()
         {
-            if (_jeVypujceny)
+            if (_nabitiBaterie < MinimalniNabitiProVypujcku)
             {
-                return false; // Dopravní prostředek je již vypůjčen
+                return false;
             }
 
-            _jeVypujceny = true;
-            return true; // Úspěšně vypůjčeno
+            return base.Vypujcit();
         }
 
-        public virtual bool Vratit()
-        {
-            if (!_jeVypujceny)
+        
+            public override decimal SpocitejCenu(int pocetHodin)
             {
-                return false; // Dopravní prostředek nebyl vypůjčen
+                if (pocetHodin <= 0)
+                {
+                    return 0m;
+                }
+
+                decimal zakladniCena = PocetHodin * 50m;
+                if (zakladniCena <= 0m)
+                {
+                    return 0m;
+                }
+
+                return zakladniCena + PriplatekZaEelektrokolo;
             }
 
-            _jeVypujceny = false;
-            return true; // Úspěšně vráceno
-        }
+            
+                public bool Dobij(int procentniBody)
+                {
+                    if (procentniBody < 0 || JeVypujceny || _nabitiBaterie + procentniBody > 100)
+                    {
+                        return false;
+                    }
 
-        public abstract decimal SpocitejCenu(int pocetHodin);
-        {
-            Nazev = nazev;
-            CenaZaHodinu = cenaZaHodinu;
-        }
+                    _nabitiBaterie += procentniBody;
+                    return true;
+                }
     }
 }

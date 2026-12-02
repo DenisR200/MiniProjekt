@@ -1,6 +1,6 @@
 namespace PujcovnaJizdnichKol
 {
-    public interface IVypujcitelne
+    public interface IOcenitelne
     {
         decimal SpocitejCenu(int pocetHodin);
     }
